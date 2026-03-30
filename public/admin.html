@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+      background: #0f0f0f;
+      color: #fff;
+      min-height: 100vh;
+    }
+
+    /* ===== LOGIN SCREEN ===== */
+    #admin-login {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .admin-login-box {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      padding: 40px 32px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+
+    .admin-login-box h1 {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .admin-login-box p {
+      text-align: center;
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 28px;
+    }
+
+    .admin-field {
+      margin-bottom: 16px;
+    }
+
+    .admin-field label {
+      display: block;
+      font-size: 13px;
+      color: #aaa;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .admin-field input {
+      width: 100%;
+      padding: 12px 16px;
+      background: #111;
+      border: 1px solid #333;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+      font-family: inherit;
+    }
+
+    .admin-field input:focus {
+      border-color: #FE2C55;
+    }
+
+    .admin-login-btn {
+      width: 100%;
+      padding: 13px;
+      background: #FE2C55;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.2s;
+      font-family: inherit;
+    }
+
+    .admin-login-btn:hover { background: #e0253d; }
+    .admin-login-btn:active { background: #cc1f35; }
+
+    .admin-error {
+      color: #ff4444;
+      font-size: 13px;
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    /* ===== ADMIN PANEL ===== */
+    #admin-panel {
+      display: none;
+      min-height: 100vh;
+      flex-direction: column;
+    }
+
+    .admin-header {
+      background: #1a1a1a;
+      border-bottom: 1px solid #2a2a2a;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .admin-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .admin-logo {
+      width: 36px;
+      height: 36px;
+      background: #FE2C55;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .admin-header h2 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .admin-header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .live-badge-admin {
+      background: #FE2C55;
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    .clear-btn {
+      background: #2a2a2a;
+      border: 1px solid #444;
+      color: #ccc;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+
+    .clear-btn:hover { background: #3a0010; border-color: #FE2C55; color: #FE2C55; }
+
+    .logout-btn {
+      background: none;
+      border: 1px solid #444;
+      color: #888;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+
+    .logout-btn:hover { border-color: #888; color: #fff; }
+
+    /* Stats Bar */
+    .stats-bar {
+      display: flex;
+      gap: 0;
+      background: #1a1a1a;
+      border-bottom: 1px solid #2a2a2a;
+      padding: 0 24px;
+    }
+
+    .stat-item {
+      padding: 12px 20px 12px 0;
+      margin-right: 24px;
+    }
+
+    .stat-num {
+      font-size: 22px;
+      font-weight: 700;
+      color: #FE2C55;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 2px;
+    }
+
+    /* Messages Area */
+    .messages-area {
+      padding: 20px 24px;
+      flex: 1;
+    }
+
+    .section-title {
+      font-size: 13px;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .messages-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .message-card {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 16px 20px;
+      position: relative;
+      overflow: hidden;
+      animation: slideIn 0.3s ease-out;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: #FE2C55;
+      border-radius: 3px 0 0 3px;
+    }
+
+    .msg-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .msg-sender {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sender-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FE2C55, #ff6b6b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .sender-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .msg-time {
+      font-size: 11px;
+      color: #555;
+    }
+
+    .msg-content {
+      padding-left: 44px;
+    }
+
+    .msg-label {
+      font-size: 10px;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .msg-text {
+      font-size: 15px;
+      color: #e0e0e0;
+      line-height: 1.5;
+      word-break: break-all;
+    }
+
+    .new-badge {
+      background: #FE2C55;
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 10px;
+      margin-left: 8px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 60px 24px;
+      color: #555;
+    }
+
+    .empty-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    .empty-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #666;
+    }
+
+    .empty-sub {
+      font-size: 13px;
+    }
+
+    /* Notification toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #FE2C55;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      z-index: 9999;
+      transition: transform 0.3s ease;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(254, 44, 85, 0.4);
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Connection status */
+    .conn-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #666;
+    }
+
+    .conn-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #444;
+    }
+
+    .conn-dot.connected { background: #00cc66; }
+    .conn-dot.disconnected { background: #ff4444; }
+
+    @media (max-width: 600px) {
+      .admin-header { padding: 12px 16px; }
+      .messages-area { padding: 16px; }
+      .stats-bar { padding: 0 16px; }
+      .admin-login-box { padding: 28px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Admin Login -->
+  <div id="admin-login">
+    <div class="admin-login-box">
+      <h1>🔐 Admin Panel</h1>
+      <p>Gizli mesajları görmək üçün daxil olun</p>
+      
+      <div class="admin-field">
+        <label>İstifadəçi adı</label>
+        <input type="text" id="admin-user" placeholder="İstifadəçi adı" autocomplete="off" />
+      </div>
+      <div class="admin-field">
+        <label>Şifrə</label>
+        <input type="password" id="admin-pass" placeholder="Şifrə" onkeydown="if(event.key==='Enter') adminLogin()" />
+      </div>
+      
+      <button class="admin-login-btn" onclick="adminLogin()">Daxil ol</button>
+      <div id="admin-error" class="admin-error"></div>
+    </div>
+  </div>
+
+  <!-- Admin Panel -->
+  <div id="admin-panel">
+    <div class="admin-header">
+      <div class="admin-header-left">
+        <div class="admin-logo">💬</div>
+        <h2>Gizli Mesajlar</h2>
+      </div>
+      <div class="admin-header-right">
+        <div class="conn-status">
+          <div class="conn-dot" id="conn-dot"></div>
+          <span id="conn-text">Qoşulur...</span>
+        </div>
+        <div class="live-badge-admin">● LIVE</div>
+        <button class="clear-btn" onclick="clearMessages()">🗑 Sil</button>
+        <button class="logout-btn" onclick="adminLogout()">Çıx</button>
+      </div>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-item">
+        <div class="stat-num" id="total-count">0</div>
+        <div class="stat-label">Ümumi Mesaj</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="today-count">0</div>
+        <div class="stat-label">Bu gün</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="new-count" style="color:#00cc66">0</div>
+        <div class="stat-label">Yeni</div>
+      </div>
+    </div>
+
+    <div class="messages-area">
+      <div class="section-title">📨 Mesajlar (ən yeni üstdə)</div>
+      <div class="messages-list" id="messages-list">
+        <div class="empty-state" id="empty-state">
+          <div class="empty-icon">📭</div>
+          <div class="empty-title">Hələ mesaj yoxdur</div>
+          <div class="empty-sub">Mesajlar burada görünəcək</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    let adminCredentials = { username: '', password: '' };
+    let socket = null;
+    let allMessages = [];
+    let newMsgCount = 0;
+    let seenIds = new Set();
+
+    function adminLogin() {
+      const user = document.getElementById('admin-user').value.trim();
+      const pass = document.getElementById('admin-pass').value;
+      const errorEl = document.getElementById('admin-error');
+      
+      if (!user || !pass) {
+        errorEl.textContent = 'Ad və şifrə tələb olunur';
+        return;
+      }
+
+      // Verify via API
+      fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: user, password: pass })
+      })
+      .then(r => r.json())
+      .then(data => {
+        if (data.success) {
+          adminCredentials = { username: user, password: pass };
+          document.getElementById('admin-login').style.display = 'none';
+          document.getElementById('admin-panel').style.display = 'flex';
+          initSocket();
+          loadMessages();
+        } else {
+          errorEl.textContent = 'Yanlış istifadəçi adı və ya şifrə';
+        }
+      })
+      .catch(() => {
+        errorEl.textContent = 'Xəta baş verdi. Yenidən cəhd edin.';
+      });
+    }
+
+    function adminLogout() {
+      adminCredentials = { username: '', password: '' };
+      allMessages = [];
+      newMsgCount = 0;
+      if (socket) socket.disconnect();
+      document.getElementById('admin-panel').style.display = 'none';
+      document.getElementById('admin-login').style.display = 'flex';
+      document.getElementById('admin-user').value = '';
+      document.getElementById('admin-pass').value = '';
+      document.getElementById('admin-error').textContent = '';
+    }
+
+    function loadMessages() {
+      fetch('/api/admin/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(adminCredentials)
+      })
+      .then(r => r.json())
+      .then(data => {
+        if (data.success) {
+          allMessages = data.messages || [];
+          allMessages.forEach(m => seenIds.add(m.id));
+          renderMessages(allMessages);
+        }
+      })
+      .catch(console.error);
+    }
+
+    function initSocket() {
+      socket = io();
+      
+      socket.on('connect', () => {
+        updateConnStatus(true);
+        socket.emit('admin_subscribe', adminCredentials);
+      });
+
+      socket.on('disconnect', () => {
+        updateConnStatus(false);
+      });
+
+      socket.on('auth_success', (data) => {
+        // Already loaded via API, but sync if needed
+      });
+
+      socket.on('new_message', (msg) => {
+        // Add to top of messages
+        allMessages.unshift(msg);
+        newMsgCount++;
+        
+        if (!seenIds.has(msg.id)) {
+          seenIds.add(msg.id);
+          renderMessages(allMessages);
+          showToast(`💬 Yeni mesaj: ${msg.name}`);
+          
+          // Update new count
+          document.getElementById('new-count').textContent = newMsgCount;
+          
+          // Notification if page is hidden
+          if (document.hidden) {
+            document.title = `(${newMsgCount}) Yeni Mesaj - Admin`;
+          }
+        }
+      });
+
+      socket.on('messages_cleared', () => {
+        allMessages = [];
+        newMsgCount = 0;
+        seenIds.clear();
+        renderMessages([]);
+        updateStats();
+      });
+    }
+
+    function updateConnStatus(connected) {
+      const dot = document.getElementById('conn-dot');
+      const text = document.getElementById('conn-text');
+      dot.className = 'conn-dot ' + (connected ? 'connected' : 'disconnected');
+      text.textContent = connected ? 'Qoşuldu' : 'Ayrıldı';
+    }
+
+    function renderMessages(msgs) {
+      const list = document.getElementById('messages-list');
+      const empty = document.getElementById('empty-state');
+      
+      updateStats(msgs);
+      
+      if (!msgs || msgs.length === 0) {
+        list.innerHTML = '';
+        list.appendChild(empty);
+        empty.style.display = 'block';
+        return;
+      }
+      
+      empty.style.display = 'none';
+      list.innerHTML = '';
+      
+      // Sort newest first
+      const sorted = [...msgs].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+      
+      sorted.forEach((msg, idx) => {
+        const card = createMessageCard(msg, idx === 0);
+        list.appendChild(card);
+      });
+    }
+
+    function createMessageCard(msg, isNew) {
+      const card = document.createElement('div');
+      card.className = 'message-card';
+      card.id = 'msg-' + msg.id;
+      
+      const initials = (msg.name || 'U').substring(0, 2).toUpperCase();
+      
+      card.innerHTML = `
+        <div class="msg-header">
+          <div class="msg-sender">
+            <div class="sender-avatar">${escHtml(initials)}</div>
+            <div>
+              <div class="sender-name">
+                ${escHtml(msg.name)}
+                ${isNew ? '<span class="new-badge">YENİ</span>' : ''}
+              </div>
+            </div>
+          </div>
+          <div class="msg-time">${escHtml(msg.date || formatDate(msg.timestamp))}</div>
+        </div>
+        <div class="msg-content">
+          <div class="msg-label">📩 Mesaj</div>
+          <div class="msg-text">${escHtml(msg.message)}</div>
+        </div>
+      `;
+      
+      return card;
+    }
+
+    function formatDate(timestamp) {
+      try {
+        return new Date(timestamp).toLocaleString('az-AZ', {
+          timeZone: 'Asia/Baku',
+          year: 'numeric', month: '2-digit', day: '2-digit',
+          hour: '2-digit', minute: '2-digit', second: '2-digit'
+        });
+      } catch(e) {
+        return timestamp;
+      }
+    }
+
+    function updateStats(msgs) {
+      msgs = msgs || allMessages;
+      document.getElementById('total-count').textContent = msgs.length;
+      
+      const today = new Date().toDateString();
+      const todayMsgs = msgs.filter(m => {
+        try { return new Date(m.timestamp).toDateString() === today; } catch(e) { return false; }
+      });
+      document.getElementById('today-count').textContent = todayMsgs.length;
+    }
+
+    async function clearMessages() {
+      if (!confirm('Bütün mesajları silmək istəyirsiniz?')) return;
+      
+      try {
+        const r = await fetch('/api/admin/clear', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(adminCredentials)
+        });
+        const data = await r.json();
+        if (data.success) {
+          allMessages = [];
+          newMsgCount = 0;
+          seenIds.clear();
+          renderMessages([]);
+          document.getElementById('new-count').textContent = 0;
+          showToast('✅ Bütün mesajlar silindi');
+        }
+      } catch(e) {
+        showToast('❌ Xəta baş verdi');
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function escHtml(str) {
+      if (!str) return '';
+      return str.toString()
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Reset new count when page becomes visible
+    document.addEventListener('visibilitychange', function() {
+      if (!document.hidden) {
+        newMsgCount = 0;
+        document.getElementById('new-count').textContent = 0;
+        document.title = 'Admin Panel';
+      }
+    });
+
+    // Auto-refresh messages every 5 seconds as backup
+    setInterval(function() {
+      if (adminCredentials.username && document.getElementById('admin-panel').style.display !== 'none') {
+        fetch('/api/admin/messages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(adminCredentials)
+        })
+        .then(r => r.json())
+        .then(data => {
+          if (data.success && data.messages) {
+            const newOnes = data.messages.filter(m => !seenIds.has(m.id));
+            if (newOnes.length > 0) {
+              newOnes.forEach(m => {
+                seenIds.add(m.id);
+                allMessages.unshift(m);
+                newMsgCount++;
+              });
+              renderMessages(allMessages);
+              document.getElementById('new-count').textContent = newMsgCount;
+              if (newOnes.length > 0) showToast(`💬 ${newOnes.length} yeni mesaj`);
+            }
+          }
+        })
+        .catch(() => {});
+      }
+    }, 5000);
+  </script>
+</body>
+</html>
